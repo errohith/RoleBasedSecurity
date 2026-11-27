@@ -1,0 +1,66 @@
+# Manual revocation demo — 2026-11-27 16:24:23
+
+$ python membership.py show
+Current memberships:
+  arjun  -> ALL_EMPLOYEES, PLATFORM_ENGINEERING
+  divya  -> ALL_EMPLOYEES, APPLICATION_ENGINEERING, SECURITY_ENGINEERING
+  meena  -> ALL_EMPLOYEES, SECURITY_ENGINEERING
+  priya  -> ALL_EMPLOYEES, APPLICATION_ENGINEERING
+(chunks stored: 1137 — unchanged by membership edits)
+
+$ python search.py --user meena --question "What are recommended Kubernetes RBAC practices?"   # BEFORE: authorized
+IDENTITY=meena | QUESTION='What are recommended Kubernetes RBAC practices?' | cutoff <= 0.23 | results=5
+  1. d=0.1681  SEC-rbac-good-practices #0 (restricted)  Role Based Access Control Good Practices
+       https://kubernetes.io/docs/concepts/security/rbac-good-practices/
+  2. d=0.2009  SEC-secrets-good-practices #2 (restricted)  Good practices for Kubernetes Secrets > Cluster administrators > Configure least-privilege access to Secrets
+       https://kubernetes.io/docs/concepts/security/secrets-good-practices/
+  3. d=0.2104  SEC-rbac-good-practices #7 (restricted)  Role Based Access Control Good Practices > General good practice > Hardening
+       https://kubernetes.io/docs/concepts/security/rbac-good-practices/
+  4. d=0.2137  SEC-rbac-good-practices #18 (restricted)  Role Based Access Control Good Practices > Kubernetes RBAC - privilege escalation risks > Access to `proxy` subresource of Nodes
+       https://kubernetes.io/docs/concepts/security/rbac-good-practices/
+  5. d=0.2158  SEC-rbac-good-practices #9 (restricted)  Role Based Access Control Good Practices > General good practice > Periodic review
+       https://kubernetes.io/docs/concepts/security/rbac-good-practices/
+
+$ python search.py --user arjun --question "What are recommended Kubernetes RBAC practices?"   # unauthorized
+IDENTITY=arjun | QUESTION='What are recommended Kubernetes RBAC practices?' | cutoff <= 0.23 | results=0
+  No relevant information found in the documents you have access to.
+
+$ python membership.py revoke --user meena --group SECURITY_ENGINEERING
+REVOKED meena - SECURITY_ENGINEERING
+Current memberships:
+  arjun  -> ALL_EMPLOYEES, PLATFORM_ENGINEERING
+  divya  -> ALL_EMPLOYEES, APPLICATION_ENGINEERING, SECURITY_ENGINEERING
+  meena  -> ALL_EMPLOYEES
+  priya  -> ALL_EMPLOYEES, APPLICATION_ENGINEERING
+(chunks stored: 1137 — unchanged by membership edits)
+
+$ python search.py --user meena --question "What are recommended Kubernetes RBAC practices?"   # AFTER REVOKE
+IDENTITY=meena | QUESTION='What are recommended Kubernetes RBAC practices?' | cutoff <= 0.23 | results=0
+  No relevant information found in the documents you have access to.
+
+$ python search.py --user intruder --question "What are recommended Kubernetes RBAC practices?"   # unknown identity
+WARNING: 'intruder' is not a demo user — querying anyway so PostgreSQL decides.
+IDENTITY=intruder | QUESTION='What are recommended Kubernetes RBAC practices?' | cutoff <= 0.23 | results=0
+  No relevant information found in the documents you have access to.
+
+$ python membership.py restore --user meena --group SECURITY_ENGINEERING
+RESTORED meena + SECURITY_ENGINEERING
+Current memberships:
+  arjun  -> ALL_EMPLOYEES, PLATFORM_ENGINEERING
+  divya  -> ALL_EMPLOYEES, APPLICATION_ENGINEERING, SECURITY_ENGINEERING
+  meena  -> ALL_EMPLOYEES, SECURITY_ENGINEERING
+  priya  -> ALL_EMPLOYEES, APPLICATION_ENGINEERING
+(chunks stored: 1137 — unchanged by membership edits)
+
+$ python search.py --user meena --question "What are recommended Kubernetes RBAC practices?"   # AFTER RESTORE
+IDENTITY=meena | QUESTION='What are recommended Kubernetes RBAC practices?' | cutoff <= 0.23 | results=5
+  1. d=0.1681  SEC-rbac-good-practices #0 (restricted)  Role Based Access Control Good Practices
+       https://kubernetes.io/docs/concepts/security/rbac-good-practices/
+  2. d=0.2009  SEC-secrets-good-practices #2 (restricted)  Good practices for Kubernetes Secrets > Cluster administrators > Configure least-privilege access to Secrets
+       https://kubernetes.io/docs/concepts/security/secrets-good-practices/
+  3. d=0.2104  SEC-rbac-good-practices #7 (restricted)  Role Based Access Control Good Practices > General good practice > Hardening
+       https://kubernetes.io/docs/concepts/security/rbac-good-practices/
+  4. d=0.2137  SEC-rbac-good-practices #18 (restricted)  Role Based Access Control Good Practices > Kubernetes RBAC - privilege escalation risks > Access to `proxy` subresource of Nodes
+       https://kubernetes.io/docs/concepts/security/rbac-good-practices/
+  5. d=0.2158  SEC-rbac-good-practices #9 (restricted)  Role Based Access Control Good Practices > General good practice > Periodic review
+       https://kubernetes.io/docs/concepts/security/rbac-good-practices/
