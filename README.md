@@ -80,6 +80,17 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
+**Using a native PostgreSQL instead of Docker (e.g. the EDB macOS installer).** It ships without pgvector, so build it once:
+
+```bash
+git clone --branch v0.8.1 --depth 1 https://github.com/pgvector/pgvector.git /tmp/pgvector && cd /tmp/pgvector
+# PG_SYSROOT fixes "'inttypes.h' file not found": EDB builds expect an older macOS SDK than the one installed
+make PG_CONFIG=/Library/PostgreSQL/18/bin/pg_config PG_SYSROOT=$(xcrun --show-sdk-path)
+sudo make install PG_CONFIG=/Library/PostgreSQL/18/bin/pg_config PG_SYSROOT=$(xcrun --show-sdk-path)
+```
+
+Then set `POSTGRES_SERVER_URL` in `.env` to that server (port 5432) and skip `docker compose`.
+
 **Shortcut:** `make setup db all` runs steps 2–3 plus the whole pipeline below (except the slow chunking comparison: `make chunking`). `make demo` shows the same question under two identities.
 
 | `.env` key | Meaning |
