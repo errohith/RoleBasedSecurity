@@ -1,6 +1,6 @@
 # Exercise E — negative tests and revocation
 
-Run 2026-11-27 16:06:56 · tenant `TECHORG_ENGINEERING` · restricted document `SEC-rbac-good-practices` · question *What are recommended Kubernetes RBAC practices?*
+Run 2026-11-27 16:24:36 · tenant `TECHORG_ENGINEERING` · restricted document `SEC-rbac-good-practices` · question *What are recommended Kubernetes RBAC practices?*
 
 All retrieval runs as `k8s_rag_reader` under PostgreSQL RLS. Full transcript: `exercise_e_security_tests.txt`.
 

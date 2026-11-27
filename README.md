@@ -48,6 +48,8 @@ question ──► embed (BGE-small, local) ──► search.py ──► Postgr
 | `search.py` | **Exercise C/D**: permission-aware search that always runs as the restricted reader |
 | `run_matrix.py` | **Exercise D**: 4 questions × 4 users, with an independent authorization check |
 | `test_security.py` | **Exercise E**: negative tests, revocation and restore, plus hardening checks |
+| `membership.py` | **Exercise E (manual)**: admin-only CLI to `show` / `revoke` / `restore` / `reset` group memberships |
+| `Makefile` | One-command targets: `setup`, `db`, `all`, `chunking`, `demo`, `revoke-demo` |
 | `evidence/` | Generated evidence (Markdown, JSON and the test transcript) |
 | `data/chunking_comparison.html` | Visual version of the chunking comparison |
 
@@ -364,6 +366,18 @@ PASS  E5  Restoring SECURITY_ENGINEERING returns Meena's authorized access
 ```
 
 The restore runs in a `finally` block, so a failed run never leaves Meena locked out.
+
+**Manual demo** (`make revoke-demo`, or step by step with `membership.py`). Full transcript: [`evidence/manual_revocation_demo.txt`](evidence/manual_revocation_demo.txt).
+
+```
+$ python search.py --user meena  --question "What are recommended Kubernetes RBAC practices?"   -> 5 results, top SEC-rbac-good-practices d=0.1681
+$ python search.py --user arjun  --question "..."                                               -> 0 results (No relevant information...)
+$ python membership.py revoke  --user meena --group SECURITY_ENGINEERING                       -> chunks stored: 1137 (unchanged)
+$ python search.py --user meena  --question "..."                                               -> 0 results
+$ python search.py --user intruder --question "..."                                             -> 0 results
+$ python membership.py restore --user meena --group SECURITY_ENGINEERING
+$ python search.py --user meena  --question "..."                                               -> same 5 results as before
+```
 
 ---
 
